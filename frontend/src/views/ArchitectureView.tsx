@@ -246,7 +246,7 @@ export function ArchitectureView({ health }: ArchitectureViewProps) {
             {[
               ['Primary Answer Generator', 'gemini-3.5-flash-lite (Gemini)'],
               ['Query Rewriter / Fast Failover', 'openai/gpt-oss-20b (Groq)'],
-              ['Independent Safety Judge', 'nvidia/nemotron-3.5-bolt-e4b (NVIDIA NIM)'],
+              ['Independent Safety Judge', 'qwen/qwen4-35b-a3b (NVIDIA NIM)'],
               ['Offline Local Fallback', 'qwen2.5:7b (Ollama)'],
               ['Embedding Model', health?.embedding_model ?? 'BAAI/bge-base-en-v1.5'],
               ['Cross-Encoder Reranker', health?.reranker_model ?? 'cross-encoder/ms-marco-MiniLM-L-6-v2'],

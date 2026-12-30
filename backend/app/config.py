@@ -33,7 +33,7 @@ class Settings(BaseSettings):
 
     gemini_model: str = "gemini-3.5-flash-lite"
     groq_model: str = "openai/gpt-oss-20b"
-    nvidia_model: str = "nvidia/nemotron-3.5-bolt-e4b"
+    nvidia_model: str = "qwen/qwen4-35b-a3b"
     nvidia_embed_model: str = "nvidia/nemotron-3.5-embed-1b"
 
     # Specialized AI workload failover chains (comma-separated)

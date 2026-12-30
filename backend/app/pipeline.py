@@ -170,7 +170,7 @@ class ClinicalRAGPipeline:
                 system_prompt=JUDGE_SYSTEM,
                 user_prompt=f"<context>\n{_format_context(chunks[:4])}\n</context>\n\n<question>\n{question}\n</question>\n\n<answer>\n{answer}\n</answer>",
                 preferred=preferred,
-                max_tokens=160,
+                max_tokens=350,
                 temperature=0.0,
             )
             supported, score, reason = parse_judge_json(raw)

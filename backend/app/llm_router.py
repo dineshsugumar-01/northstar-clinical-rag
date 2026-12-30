@@ -562,7 +562,7 @@ class MultiProviderLLMRouter:
                 continue
             t0 = time.perf_counter()
             try:
-                out = self._call_sync(p, "Health check.", "Reply with exactly: OK", max_tokens=20, temperature=0.0)
+                out = self._call_sync(p, "Health check.", "Reply with exactly: OK", max_tokens=200, temperature=0.0)
                 ms = round((time.perf_counter() - t0) * 1000.0, 1)
                 with self._lock:
                     if not self._states[p].manual_trip:

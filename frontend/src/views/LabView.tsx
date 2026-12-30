@@ -206,7 +206,7 @@ export function LabView({ settings, onChangeSettings }: LabViewProps) {
                   <option value="auto">auto (Gemini → Groq → NVIDIA → Ollama)</option>
                   <option value="gemini">gemini (gemini-3.5-flash-lite)</option>
                   <option value="groq">groq (openai/gpt-oss-20b)</option>
-                  <option value="nvidia">nvidia (nemotron-3.5-bolt-e4b)</option>
+                  <option value="nvidia">nvidia (qwen4-35b-a3b)</option>
                   <option value="ollama">ollama (qwen2.5:7b local)</option>
                 </select>
               </div>

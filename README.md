@@ -14,7 +14,7 @@ Each AI workload uses its own specialized primary API with a **per-provider circ
 | --- | --- | --- |
 | **Grounded RAG Generation (SSE)** | **Gemini** (`gemini-3.5-flash-lite`) | `gemini → groq → nvidia → ollama` |
 | **Query Rewriting & Expansion** | **Groq** (`openai/gpt-oss-20b`) | `groq → gemini → nvidia → ollama` |
-| **Independent Safety / Grounding Judge** | **NVIDIA NIM** (`nvidia/nemotron-3.5-bolt-e4b`) | `nvidia → groq → gemini → ollama` |
+| **Independent Safety / Grounding Judge** | **NVIDIA NIM** (`qwen/qwen4-35b-a3b`) | `nvidia → groq → gemini → ollama` |
 
 API keys live strictly in your local gitignored `.env` (see `.env.example`). Use the **Architecture** tab to probe all APIs live, simulate faults (trip circuit breakers), and inspect failover chains.
 
