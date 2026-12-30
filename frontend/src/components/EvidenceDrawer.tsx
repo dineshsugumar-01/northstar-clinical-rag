@@ -34,7 +34,7 @@ export function EvidenceDrawer({
   if (!open) return null
 
   return (
-    <aside className="w-full lg:w-[380px] xl:w-[410px] shrink-0 glass-panel rounded-3xl flex flex-col max-h-[calc(100vh-112px)] overflow-hidden">
+    <aside className="w-full lg:w-[380px] xl:w-[410px] shrink-0 glass-panel rounded-3xl flex flex-col h-full overflow-hidden">
       {/* Header */}
       <div className="px-4 py-3.5 border-b border-white/70 flex items-center justify-between bg-white/40">
         <div className="flex items-center gap-2">

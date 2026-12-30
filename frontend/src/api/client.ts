@@ -174,31 +174,42 @@ export const api = {
     const decoder = new TextDecoder()
     let buffer = ''
 
+    const dispatchBlock = (rawBlock: string) => {
+      const lines = rawBlock.split('\n')
+      let eventName = 'message'
+      const dataLines: string[] = []
+      for (const line of lines) {
+        if (line.startsWith('event:')) eventName = line.slice(6).trim()
+        else if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart())
+      }
+      const dataStr = dataLines.join('\n').trim()
+      if (!dataStr) return
+      try {
+        const parsed = JSON.parse(dataStr)
+        if (eventName === 'context') handlers.onContext(parsed)
+        else if (eventName === 'token') handlers.onToken(parsed.text || '')
+        else if (eventName === 'done') handlers.onDone(parsed)
+      } catch {
+        // ignore malformed SSE fragment
+      }
+    }
+
     while (true) {
       const { value, done } = await reader.read()
-      if (done) break
+      if (done) {
+        const rem = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim()
+        if (rem) dispatchBlock(rem)
+        break
+      }
       buffer += decoder.decode(value, { stream: true })
+      // sse-starlette sends CRLF (\r\n\r\n); normalize to LF before splitting SSE blocks
+      buffer = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
 
       const parts = buffer.split('\n\n')
       buffer = parts.pop() ?? ''
 
       for (const block of parts) {
-        const lines = block.split('\n')
-        let eventName = 'message'
-        let dataStr = ''
-        for (const line of lines) {
-          if (line.startsWith('event:')) eventName = line.slice(6).trim()
-          else if (line.startsWith('data:')) dataStr += line.slice(5).trim()
-        }
-        if (!dataStr) continue
-        try {
-          const parsed = JSON.parse(dataStr)
-          if (eventName === 'context') handlers.onContext(parsed)
-          else if (eventName === 'token') handlers.onToken(parsed.text || '')
-          else if (eventName === 'done') handlers.onDone(parsed)
-        } catch {
-          // ignore malformed SSE fragment
-        }
+        dispatchBlock(block)
       }
     }
   },

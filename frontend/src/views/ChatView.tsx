@@ -136,6 +136,7 @@ export function ChatView({ settings }: ChatViewProps) {
         },
       })
     } finally {
+      setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, streaming: false } : m)))
       setLoading(false)
     }
   }
@@ -188,7 +189,7 @@ export function ChatView({ settings }: ChatViewProps) {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-106px)]">
+    <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-92px)] min-h-[540px]">
       {/* Main Glass Chat Panel */}
       <section className="flex-1 min-w-0 glass-panel rounded-3xl flex flex-col overflow-hidden">
         {/* Subheader bar */}
