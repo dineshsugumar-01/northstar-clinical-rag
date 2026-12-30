@@ -1,0 +1,28 @@
+# Environments & secrets
+.venv/
+venv/
+.env
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local runtime data & vector stores
+data/chroma_db/
+data/faiss_index/
+data/uploads/
+data/audit.sqlite
+data/audit.sqlite-journal
+data/bm25_index.pkl
+
+# OS
+.DS_Store

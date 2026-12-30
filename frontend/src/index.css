@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+    color: #0f172a;
+  }
+
+  body {
+    background-color: #f4f9fc;
+    background-image:
+      radial-gradient(at 8% 6%, rgba(186, 230, 253, 0.72) 0px, transparent 48%),
+      radial-gradient(at 92% 10%, rgba(153, 246, 228, 0.58) 0px, transparent 45%),
+      radial-gradient(at 52% 96%, rgba(224, 242, 254, 0.75) 0px, transparent 52%),
+      radial-gradient(at 82% 76%, rgba(204, 251, 241, 0.42) 0px, transparent 44%);
+    background-attachment: fixed;
+  }
+}
+
+/* ===== Light Hospital Glassmorphism Surfaces ===== */
+@layer components {
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 8px 32px rgba(15, 23, 42, 0.055),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+
+  .glass-panel-strong {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 14px 40px rgba(15, 23, 42, 0.075),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  }
+
+  .glass-subtle {
+    background: rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+  }
+
+  .glass-input {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(203, 213, 225, 0.65);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  }
+
+  .glass-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(13, 148, 136, 0.55);
+    box-shadow:
+      0 0 0 4px rgba(20, 184, 166, 0.14),
+      inset 0 1px 2px rgba(15, 23, 42, 0.02);
+  }
+
+  .btn-clinical {
+    background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+    color: white;
+    box-shadow: 0 6px 20px rgba(13, 148, 136, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+  }
+
+  .btn-clinical:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(13, 148, 136, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .btn-clinical:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* Custom slim scrollbars for clinical calm */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.38);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.52);
+}
+
+/* Pulse animation for streaming cursor */
+@keyframes pulse-caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.streaming-caret {
+  display: inline-block;
+  width: 7px;
+  height: 16px;
+  background: #0d9488;
+  border-radius: 2px;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  animation: pulse-caret 0.9s infinite;
+}

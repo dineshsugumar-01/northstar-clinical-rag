@@ -1,0 +1,64 @@
+NORTHSTAR COMMUNITY HEALTH LEARNING CENTRE (FICTIONAL)
+Document ID: NSH-EDU-004
+Title: Fictional Patient Education Case Log
+Version: 2.0
+Category: fictional_cases
+Last Updated: 30 December 2026
+
+IMPORTANT NOTICE: All records below are invented educational examples created solely to test RAG document retrieval, exact-ID lookup (BM25), and cross-document reasoning. They are NOT real patient records and do NOT represent clinical diagnoses or treatment recommendations.
+
+================================================================================
+Case NSH-C001 — Blood pressure education visit
+Age: 46 (fictional)
+Topic: Blood pressure measurement
+Reason for visit: Asked how blood pressure is measured.
+Information recorded: The educator explained systolic and diastolic readings and demonstrated correct seated positioning with back support, proper cuff size, and rest before reading.
+Outcome: The person was advised to discuss any concerns and measurement results with a qualified healthcare professional.
+Not recorded: No diagnosis or medication recommendation.
+
+================================================================================
+Case NSH-C002 — Diabetes information session
+Age: 52 (fictional)
+Topic: Type 2 diabetes and HbA1c
+Reason for visit: Asked what HbA1c means.
+Information recorded: HbA1c is used to estimate average blood glucose over approximately two to three months, unlike a single point-in-time blood glucose measurement.
+Outcome: The educator explained that test interpretation and next steps belong with the person's clinician.
+Not recorded: No diagnosis, lab result value, or medication recommendation.
+
+================================================================================
+Case NSH-C003 — Asthma education session
+Age: 19 (fictional)
+Topic: Asthma symptoms and triggers
+Reason for visit: Asked why asthma symptoms can change.
+Information recorded: Asthma symptoms and triggers can vary from person to person; common triggers include smoke, allergens, respiratory infections, air pollution, exercise, and cold air.
+Outcome: The person was encouraged to follow their own prescribed asthma action plan and review inhaler technique with a clinician.
+Not recorded: No inhaler brand, medicine name, or dose.
+
+================================================================================
+Case NSH-C004 — BMI screening formula demonstration
+Age: 34 (fictional)
+Topic: Body mass index (BMI)
+Reason for visit: Asked how BMI is calculated and whether it diagnoses body fat.
+Information recorded: The educator walked through BMI = weight (kg) / (height (m) x height (m)) using the 70 kg / 1.75 m = 22.9 kg/m² educational example and clarified BMI is a screening measure, not a direct measurement of body fat or a diagnosis.
+Outcome: Referred personal health assessment questions to a qualified healthcare professional.
+Not recorded: Individual weight, height, diagnosis, or diet plan.
+
+================================================================================
+Case NSH-C005 — Kidney health & follow-up education
+Age: 61 (fictional)
+Topic: Chronic kidney health, fluid limits, and follow-up testing
+Reason for visit: Asked why clinicians review blood pressure and kidney tests during diabetes follow-up.
+Information recorded: The educator explained that elevated blood glucose and persistently high blood pressure can both affect kidney health, and clinicians commonly monitor eGFR (estimated glomerular filtration rate) and uACR (urine albumin-to-creatinine ratio). People with medical conditions requiring fluid limits must follow their clinician's advice rather than general hydration tips.
+Outcome: Encouraged to follow individualized fluid guidance and review over-the-counter medicines with a clinician or pharmacist.
+Not recorded: Lab numbers, diagnosis, dialysis protocol, or medicine doses.
+
+================================================================================
+Case NSH-C006 — Fatigue & symptom-overlap inquiry
+Age: 29 (fictional)
+Topic: Iron-deficiency anemia and symptom overlap
+Reason for visit: Reported tiredness and asked whether it proves anemia or diabetes.
+Information recorded: The educator explained the distinction between a symptom (tiredness reported by a person) and a diagnosis (a clinical conclusion made by a qualified professional). Fatigue overlaps across multiple conditions including anemia, diabetes, and hypertension, and cannot confirm any condition alone.
+Outcome: Advised to seek clinical evaluation and appropriate testing (such as CBC and ferritin, or blood glucose tests) if recommended by a clinician.
+Not recorded: Test results, diagnosis, or iron supplement dosing.
+
+End of Case Log — Northstar Community Health Learning Centre (fictional) | NSH-EDU-004 v2.0

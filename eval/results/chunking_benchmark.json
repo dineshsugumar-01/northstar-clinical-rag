@@ -1,0 +1,56 @@
+{
+  "top_k": 5,
+  "embedding_model": "BAAI/bge-base-en-v1.5",
+  "document_count": 4,
+  "presets": [
+    {
+      "label": "300 / 50",
+      "chunk_size": 300,
+      "chunk_overlap": 50,
+      "chunk_count": 120,
+      "avg_chunk_chars": 218.5,
+      "index_ms": 2288.5,
+      "avg_query_ms": 52.6,
+      "recall_at_k": 0.9,
+      "mrr": 0.7642,
+      "store": "FAISS (in-memory)"
+    },
+    {
+      "label": "512 / 100",
+      "chunk_size": 512,
+      "chunk_overlap": 100,
+      "chunk_count": 74,
+      "avg_chunk_chars": 361.0,
+      "index_ms": 755.5,
+      "avg_query_ms": 15.3,
+      "recall_at_k": 0.95,
+      "mrr": 0.8042,
+      "store": "FAISS (in-memory)"
+    },
+    {
+      "label": "800 / 150",
+      "chunk_size": 800,
+      "chunk_overlap": 150,
+      "chunk_count": 48,
+      "avg_chunk_chars": 572.9,
+      "index_ms": 752.5,
+      "avg_query_ms": 13.5,
+      "recall_at_k": 0.9,
+      "mrr": 0.7375,
+      "store": "FAISS (in-memory)"
+    },
+    {
+      "label": "1200 / 200",
+      "chunk_size": 1200,
+      "chunk_overlap": 200,
+      "chunk_count": 35,
+      "avg_chunk_chars": 766.9,
+      "index_ms": 1022.2,
+      "avg_query_ms": 14.7,
+      "recall_at_k": 0.95,
+      "mrr": 0.7367,
+      "store": "FAISS (in-memory)"
+    }
+  ],
+  "note": "Benchmarked on all 20 isolated golden questions using the exact same embedding model."
+}
