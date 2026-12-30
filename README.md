@@ -2,7 +2,21 @@
 
 > **Educational Prototype Only:** Uses a 100% fictional dataset created for software development, retrieval testing, and the LangChain RAG individual assignment. It is **not** medical advice and must not be used to diagnose or treat anyone.
 
-An end-to-end **production-grade Retrieval-Augmented Generation (RAG)** application built with **LangChain**, **Hugging Face embeddings (`BAAI/bge-base-en-v1.5`)**, **persistent ChromaDB**, **BM25 lexical search**, **Cross-Encoder reranking (`ms-marco-MiniLM-L-6-v2`)**, **local Ollama (`qwen2.5:7b`)**, **deterministic medical safety guardrails**, and a **light hospital glassmorphism React UI**.
+An end-to-end **production-grade Retrieval-Augmented Generation (RAG)** application built with **LangChain**, **Hugging Face embeddings (`BAAI/bge-base-en-v1.5`)**, **persistent ChromaDB**, **BM25 lexical search**, **Cross-Encoder reranking (`ms-marco-MiniLM-L-6-v2`)**, **fault-tolerant multi-API routing (`Gemini`, `Groq`, `NVIDIA NIM`, + local `Ollama` fallback)**, **deterministic medical safety guardrails**, and a **light hospital glassmorphism React UI**.
+
+---
+
+## Multi-Provider AI Routing & Fault Tolerance
+
+Each AI workload uses its own specialized primary API with a **per-provider circuit breaker** (auto-trips on consecutive failures, half-open recovery, zero downtime failover):
+
+| AI Workload | Primary Provider | Automatic Failover Chain |
+| --- | --- | --- |
+| **Grounded RAG Generation (SSE)** | **Gemini** (`gemini-3.5-flash-lite`) | `gemini → groq → nvidia → ollama` |
+| **Query Rewriting & Expansion** | **Groq** (`openai/gpt-oss-20b`) | `groq → gemini → nvidia → ollama` |
+| **Independent Safety / Grounding Judge** | **NVIDIA NIM** (`nvidia/nemotron-3.5-bolt-e4b`) | `nvidia → groq → gemini → ollama` |
+
+API keys live strictly in your local gitignored `.env` (see `.env.example`). Use the **Architecture** tab to probe all APIs live, simulate faults (trip circuit breakers), and inspect failover chains.
 
 ---
 

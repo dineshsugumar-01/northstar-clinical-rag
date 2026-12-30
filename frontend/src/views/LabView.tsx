@@ -11,7 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import { api } from '../api/client'
-import type { ChatSettings, ChunkPresetResult, RetrievalMode } from '../types'
+import type { ChatSettings, ChunkPresetResult, ProviderChoice, RetrievalMode } from '../types'
 
 interface LabViewProps {
   settings: ChatSettings
@@ -188,6 +188,52 @@ export function LabView({ settings, onChangeSettings }: LabViewProps) {
                 <option value="NSH-EDU-003">NSH-EDU-003 (MD)</option>
                 <option value="NSH-EDU-004">NSH-EDU-004 (TXT)</option>
               </select>
+            </div>
+          </div>
+
+          {/* Multi-Provider AI Routing Controls */}
+          <div className="glass-subtle rounded-2xl p-4 md:col-span-3">
+            <div className="grid sm:grid-cols-3 gap-4 items-center">
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                  Primary Generator API
+                </label>
+                <select
+                  value={settings.preferred_provider}
+                  onChange={(e) => update('preferred_provider', e.target.value as ProviderChoice)}
+                  className="glass-input rounded-xl px-3 py-2 text-xs text-slate-800 w-full mt-1.5"
+                >
+                  <option value="auto">auto (Gemini → Groq → NVIDIA → Ollama)</option>
+                  <option value="gemini">gemini (gemini-3.5-flash-lite)</option>
+                  <option value="groq">groq (openai/gpt-oss-20b)</option>
+                  <option value="nvidia">nvidia (nemotron-3.5-bolt-e4b)</option>
+                  <option value="ollama">ollama (qwen2.5:7b local)</option>
+                </select>
+              </div>
+              <label className="flex items-center justify-between gap-2 cursor-pointer rounded-xl bg-white/60 border border-white px-3.5 py-2.5">
+                <div>
+                  <div className="text-xs font-semibold text-slate-800">Query Rewriting (Groq)</div>
+                  <div className="text-[10px] text-slate-500">Expands query terms before search</div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.enable_query_rewrite}
+                  onChange={(e) => update('enable_query_rewrite', e.target.checked)}
+                  className="h-4 w-4 accent-teal-600 rounded"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 cursor-pointer rounded-xl bg-white/60 border border-white px-3.5 py-2.5">
+                <div>
+                  <div className="text-xs font-semibold text-slate-800">Safety Judge (NVIDIA → Groq)</div>
+                  <div className="text-[10px] text-slate-500">Cross-checks grounding post-generation</div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={settings.enable_safety_judge}
+                  onChange={(e) => update('enable_safety_judge', e.target.checked)}
+                  className="h-4 w-4 accent-teal-600 rounded"
+                />
+              </label>
             </div>
           </div>
         </div>

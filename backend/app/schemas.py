@@ -6,6 +6,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+ProviderChoice = Literal["auto", "gemini", "groq", "nvidia", "ollama"]
+
 
 class RetrievedChunk(BaseModel):
     chunk_id: str
@@ -32,6 +34,34 @@ class CitationCheck(BaseModel):
     verified: bool
 
 
+class ProviderAttempt(BaseModel):
+    task: Literal["generate", "rewrite", "verify"] = "generate"
+    provider: str
+    model: str
+    status: Literal["ok", "error", "skipped_circuit", "unconfigured"]
+    latency_ms: float = 0.0
+    error: str | None = None
+
+
+class QueryRewriteInfo(BaseModel):
+    enabled: bool = False
+    original_query: str = ""
+    rewritten_query: str = ""
+    provider: str | None = None
+    model: str | None = None
+    latency_ms: float = 0.0
+
+
+class JudgeVerdict(BaseModel):
+    enabled: bool = False
+    supported: bool | None = None
+    score: float | None = None
+    reason: str | None = None
+    provider: str | None = None
+    model: str | None = None
+    latency_ms: float = 0.0
+
+
 class SafetyResult(BaseModel):
     emergency_triggered: bool = False
     emergency_categories: list[str] = Field(default_factory=list)
@@ -46,9 +76,11 @@ class SafetyResult(BaseModel):
 
 class LatencyBreakdown(BaseModel):
     guardrails_ms: float = 0.0
+    rewrite_ms: float = 0.0
     retrieve_ms: float = 0.0
     rerank_ms: float = 0.0
     generate_ms: float = 0.0
+    judge_ms: float = 0.0
     total_ms: float = 0.0
 
 
@@ -62,6 +94,9 @@ class ChatRequest(BaseModel):
     category_filter: str | None = None
     doc_id_filter: str | None = None
     retrieval_mode: Literal["hybrid", "dense", "bm25"] = "hybrid"
+    preferred_provider: ProviderChoice = "auto"
+    enable_query_rewrite: bool | None = None
+    enable_safety_judge: bool | None = None
 
 
 class ChatResponse(BaseModel):
@@ -75,6 +110,11 @@ class ChatResponse(BaseModel):
     safety: SafetyResult = Field(default_factory=SafetyResult)
     latency: LatencyBreakdown = Field(default_factory=LatencyBreakdown)
     model_info: dict[str, Any] = Field(default_factory=dict)
+    provider_used: str | None = None
+    model_used: str | None = None
+    fallback_chain: list[ProviderAttempt] = Field(default_factory=list)
+    query_rewrite: QueryRewriteInfo = Field(default_factory=QueryRewriteInfo)
+    judge_verdict: JudgeVerdict = Field(default_factory=JudgeVerdict)
 
 
 class FeedbackRequest(BaseModel):
@@ -134,4 +174,6 @@ class EvalRunRequest(BaseModel):
     retrieval_mode: Literal["hybrid", "dense", "bm25"] = "hybrid"
     dense_weight: float = Field(default=0.6, ge=0.0, le=1.0)
     bm25_weight: float = Field(default=0.4, ge=0.0, le=1.0)
-    relevance_threshold: float = Field(default=0.22, ge=0.0, le=1.0)
+    relevance_threshold: float = Field(default=0.15, ge=0.0, le=1.0)
+    enable_query_rewrite: bool = False
+    enable_safety_judge: bool = False

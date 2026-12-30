@@ -58,6 +58,9 @@ export function ChatView({ settings }: ChatViewProps) {
   const [activeChunks, setActiveChunks] = useState<RetrievedChunk[]>([])
   const [activeLatency, setActiveLatency] = useState<ChatResponse['latency'] | null>(null)
   const [activeModelInfo, setActiveModelInfo] = useState<Record<string, string> | null>(null)
+  const [activeFallback, setActiveFallback] = useState<ChatResponse['fallback_chain']>([])
+  const [activeRewrite, setActiveRewrite] = useState<ChatResponse['query_rewrite'] | null>(null)
+  const [activeJudge, setActiveJudge] = useState<ChatResponse['judge_verdict'] | null>(null)
   const [highlightedDoc, setHighlightedDoc] = useState<{ docId: string; page?: number | null } | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -82,6 +85,9 @@ export function ChatView({ settings }: ChatViewProps) {
         onContext: (ctx) => {
           setActiveChunks(ctx.chunks)
           setActiveModelInfo(ctx.model_info)
+          setActiveRewrite(ctx.query_rewrite ?? null)
+          setActiveJudge(null)
+          setActiveFallback([])
           setDrawerOpen(true)
           setMessages((prev) =>
             prev.map((m) =>
@@ -100,6 +106,9 @@ export function ChatView({ settings }: ChatViewProps) {
           setActiveChunks(resp.chunks)
           setActiveLatency(resp.latency)
           setActiveModelInfo(resp.model_info)
+          setActiveFallback(resp.fallback_chain || [])
+          setActiveRewrite(resp.query_rewrite || null)
+          setActiveJudge(resp.judge_verdict || null)
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantId
@@ -147,6 +156,9 @@ export function ChatView({ settings }: ChatViewProps) {
             if (msg.meta) {
               setActiveLatency(msg.meta.latency)
               setActiveModelInfo(msg.meta.model_info)
+              setActiveFallback(msg.meta.fallback_chain || [])
+              setActiveRewrite(msg.meta.query_rewrite || null)
+              setActiveJudge(msg.meta.judge_verdict || null)
             }
             setHighlightedDoc(parsed)
             setDrawerOpen(true)
@@ -286,6 +298,26 @@ export function ChatView({ settings }: ChatViewProps) {
                   {msg.role === 'assistant' && !msg.streaming && msg.meta && (
                     <div className="flex flex-wrap items-center gap-2 px-1">
                       <StatusBadge status={msg.meta.status} />
+                      {msg.meta.provider_used && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-teal-50/90 border border-teal-200 px-2 py-0.5 text-[10px] font-mono font-semibold text-teal-700 uppercase">
+                          via {msg.meta.provider_used}
+                        </span>
+                      )}
+                      {msg.meta.judge_verdict?.enabled && msg.meta.judge_verdict.supported !== null && msg.meta.judge_verdict.supported !== undefined && (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                            msg.meta.judge_verdict.supported
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              : 'bg-rose-50 border-rose-200 text-rose-700'
+                          }`}
+                          title={msg.meta.judge_verdict.reason ?? ''}
+                        >
+                          {msg.meta.judge_verdict.supported ? 'Judge ✓' : 'Judge ⚠'}
+                          {msg.meta.judge_verdict.score !== null && msg.meta.judge_verdict.score !== undefined
+                            ? ` ${Math.round(msg.meta.judge_verdict.score * 100)}%`
+                            : ''}
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1 rounded-full bg-white/75 border border-white px-2 py-0.5 text-[10.5px] font-mono text-slate-600">
                         Confidence {(msg.meta.confidence * 100).toFixed(0)}%
                       </span>
@@ -294,6 +326,9 @@ export function ChatView({ settings }: ChatViewProps) {
                           setActiveChunks(msg.meta!.chunks)
                           setActiveLatency(msg.meta!.latency)
                           setActiveModelInfo(msg.meta!.model_info)
+                          setActiveFallback(msg.meta!.fallback_chain || [])
+                          setActiveRewrite(msg.meta!.query_rewrite || null)
+                          setActiveJudge(msg.meta!.judge_verdict || null)
                           setDrawerOpen(true)
                         }}
                         className="text-[10.5px] font-semibold text-sky-700 hover:underline"
@@ -372,6 +407,9 @@ export function ChatView({ settings }: ChatViewProps) {
         highlightedDoc={highlightedDoc}
         latency={activeLatency}
         modelInfo={activeModelInfo}
+        fallbackChain={activeFallback}
+        queryRewrite={activeRewrite}
+        judgeVerdict={activeJudge}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
       />

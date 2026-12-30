@@ -18,6 +18,7 @@ from app.config import get_settings
 from app.embeddings import EmbeddingManager
 from app.evaluator import load_eval_set, run_chunking_experiment, run_evaluation
 from app.ingestion import SUPPORTED_EXTENSIONS
+from app.llm_router import MultiProviderLLMRouter
 from app.pipeline import ClinicalRAGPipeline
 from app.schemas import (
     ChatRequest,
@@ -36,7 +37,8 @@ settings = get_settings()
 audit_store = AuditStore(settings.resolve_path(settings.audit_db_path))
 emb_manager = EmbeddingManager(settings)
 vector_store = HybridVectorStore(settings, emb_manager, audit_store)
-rag_pipeline = ClinicalRAGPipeline(settings, vector_store, audit_store)
+llm_router = MultiProviderLLMRouter(settings)
+rag_pipeline = ClinicalRAGPipeline(settings, vector_store, audit_store, router=llm_router)
 
 
 @asynccontextmanager
@@ -53,8 +55,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    version="2.0.0",
-    description="Production-grade educational medical RAG API built with LangChain, ChromaDB, BM25 & Cross-Encoder reranking.",
+    version="2.1.0",
+    description="Production-grade educational medical RAG API with multi-provider routing (Gemini, Groq, NVIDIA, Ollama), circuit-breaker failover, ChromaDB, BM25 & Cross-Encoder reranking.",
     lifespan=lifespan,
 )
 
@@ -71,7 +73,7 @@ def _check_ollama_status() -> dict[str, Any]:
     import httpx
 
     try:
-        r = httpx.get(f"{settings.ollama_base_url}/api/tags", timeout=1.8)
+        r = httpx.get(f"{settings.ollama_base_url}/api/tags", timeout=1.5)
         if r.status_code == 200:
             models = [m.get("name", "") for m in r.json().get("models", [])]
             return {"reachable": True, "models": models}
@@ -82,8 +84,9 @@ def _check_ollama_status() -> dict[str, Any]:
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    ollama = _check_ollama_status() if settings.llm_provider.lower() == "ollama" else {"reachable": False, "models": []}
+    ollama = _check_ollama_status()
     docs = audit_store.list_documents()
+    providers = llm_router.status_snapshot()
     return {
         "status": "ok",
         "app_name": settings.app_name,
@@ -98,6 +101,12 @@ def health() -> dict[str, Any]:
         "llm_model": rag_pipeline.active_llm_label,
         "ollama_reachable": ollama["reachable"],
         "ollama_models": ollama["models"],
+        "providers": providers,
+        "routes": {
+            "generate": llm_router.route_chain("generate"),
+            "rewrite": llm_router.route_chain("rewrite"),
+            "verify": llm_router.route_chain("verify"),
+        },
         "defaults": {
             "chunk_size": settings.chunk_size,
             "chunk_overlap": settings.chunk_overlap,
@@ -105,9 +114,51 @@ def health() -> dict[str, Any]:
             "dense_weight": settings.dense_weight,
             "bm25_weight": settings.bm25_weight,
             "relevance_threshold": settings.relevance_threshold,
+            "enable_query_rewrite": settings.enable_query_rewrite,
+            "enable_safety_judge": settings.enable_safety_judge,
         },
         "audit_stats": audit_store.stats(),
     }
+
+
+@app.get("/api/providers")
+def get_providers() -> dict[str, Any]:
+    return {
+        "providers": llm_router.status_snapshot(),
+        "routes": {
+            "generate": llm_router.route_chain("generate"),
+            "rewrite": llm_router.route_chain("rewrite"),
+            "verify": llm_router.route_chain("verify"),
+        },
+        "circuit_breaker": {
+            "failure_threshold": settings.circuit_breaker_failure_threshold,
+            "cooldown_seconds": settings.circuit_breaker_cooldown_seconds,
+            "timeout_seconds": settings.provider_timeout_seconds,
+        },
+    }
+
+
+@app.post("/api/providers/probe")
+def probe_providers() -> dict[str, Any]:
+    return {
+        "probes": llm_router.probe_all(),
+        "providers": llm_router.status_snapshot(),
+    }
+
+
+@app.post("/api/providers/{provider}/trip")
+def trip_provider(provider: str) -> dict[str, Any]:
+    try:
+        llm_router.trip_provider(provider)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"status": "tripped", "provider": provider, "providers": llm_router.status_snapshot()}
+
+
+@app.post("/api/providers/reset")
+def reset_providers(provider: str | None = Query(default=None)) -> dict[str, Any]:
+    llm_router.reset_provider(provider)
+    return {"status": "reset", "provider": provider or "all", "providers": llm_router.status_snapshot()}
 
 
 @app.post("/api/chat", response_model=ChatResponse)

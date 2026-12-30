@@ -23,8 +23,30 @@ class Settings(BaseSettings):
     api_port: int = 8000
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    # LLM Provider
-    llm_provider: str = "ollama"  # ollama | openai | none
+    # LLM Provider & Fault-Tolerant Multi-API Routing
+    # Modes: auto | gemini | groq | nvidia | ollama | none
+    llm_provider: str = "auto"
+
+    gemini_api_key: str = ""
+    groq_api_key: str = ""
+    nvidia_api_key: str = ""
+
+    gemini_model: str = "gemini-3.5-flash-lite"
+    groq_model: str = "openai/gpt-oss-20b"
+    nvidia_model: str = "nvidia/nemotron-3.5-bolt-e4b"
+    nvidia_embed_model: str = "nvidia/nemotron-3.5-embed-1b"
+
+    # Specialized AI workload failover chains (comma-separated)
+    route_generate: str = "gemini,groq,nvidia,ollama"
+    route_rewrite: str = "groq,gemini,nvidia,ollama"
+    route_verify: str = "nvidia,groq,gemini,ollama"
+
+    enable_query_rewrite: bool = True
+    enable_safety_judge: bool = True
+    provider_timeout_seconds: float = 15.0
+    circuit_breaker_failure_threshold: int = 2
+    circuit_breaker_cooldown_seconds: int = 60
+
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:7b"
     ollama_temperature: float = 0.0
@@ -68,6 +90,9 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    def parse_route(self, route_str: str) -> list[str]:
+        return [p.strip().lower() for p in route_str.split(",") if p.strip()]
 
 
 @lru_cache(maxsize=1)

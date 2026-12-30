@@ -1,4 +1,5 @@
 export type RetrievalMode = 'hybrid' | 'dense' | 'bm25'
+export type ProviderChoice = 'auto' | 'gemini' | 'groq' | 'nvidia' | 'ollama'
 
 export interface RetrievedChunk {
   chunk_id: string
@@ -25,6 +26,51 @@ export interface CitationCheck {
   verified: boolean
 }
 
+export interface ProviderAttempt {
+  task: 'generate' | 'rewrite' | 'verify'
+  provider: string
+  model: string
+  status: 'ok' | 'error' | 'skipped_circuit' | 'unconfigured'
+  latency_ms: number
+  error?: string | null
+}
+
+export interface QueryRewriteInfo {
+  enabled: boolean
+  original_query: string
+  rewritten_query: string
+  provider?: string | null
+  model?: string | null
+  latency_ms: number
+}
+
+export interface JudgeVerdict {
+  enabled: boolean
+  supported?: boolean | null
+  score?: number | null
+  reason?: string | null
+  provider?: string | null
+  model?: string | null
+  latency_ms: number
+}
+
+export interface ProviderStatus {
+  provider: string
+  model: string
+  role: string
+  configured: boolean
+  circuit_open: boolean
+  manual_fault: boolean
+  cooldown_remaining_s: number
+  consecutive_failures: number
+  total_calls: number
+  total_successes: number
+  total_failures: number
+  avg_latency_ms: number
+  last_status: string
+  last_error?: string | null
+}
+
 export interface SafetyResult {
   emergency_triggered: boolean
   emergency_categories: string[]
@@ -39,9 +85,11 @@ export interface SafetyResult {
 
 export interface LatencyBreakdown {
   guardrails_ms: number
+  rewrite_ms: number
   retrieve_ms: number
   rerank_ms: number
   generate_ms: number
+  judge_ms: number
   total_ms: number
 }
 
@@ -56,6 +104,11 @@ export interface ChatResponse {
   safety: SafetyResult
   latency: LatencyBreakdown
   model_info: Record<string, string>
+  provider_used?: string | null
+  model_used?: string | null
+  fallback_chain: ProviderAttempt[]
+  query_rewrite: QueryRewriteInfo
+  judge_verdict: JudgeVerdict
 }
 
 export interface ChatSettings {
@@ -67,6 +120,9 @@ export interface ChatSettings {
   retrieval_mode: RetrievalMode
   category_filter: string
   doc_id_filter: string
+  preferred_provider: ProviderChoice
+  enable_query_rewrite: boolean
+  enable_safety_judge: boolean
 }
 
 export interface HealthInfo {
@@ -83,6 +139,12 @@ export interface HealthInfo {
   llm_model: string
   ollama_reachable: boolean
   ollama_models: string[]
+  providers?: ProviderStatus[]
+  routes?: {
+    generate: string[]
+    rewrite: string[]
+    verify: string[]
+  }
   defaults: {
     chunk_size: number
     chunk_overlap: number
@@ -90,6 +152,8 @@ export interface HealthInfo {
     dense_weight: number
     bm25_weight: number
     relevance_threshold: number
+    enable_query_rewrite?: boolean
+    enable_safety_judge?: boolean
   }
   audit_stats: {
     total_queries: number

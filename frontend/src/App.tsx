@@ -17,6 +17,9 @@ const DEFAULT_SETTINGS: ChatSettings = {
   retrieval_mode: 'hybrid',
   category_filter: '',
   doc_id_filter: '',
+  preferred_provider: 'auto',
+  enable_query_rewrite: true,
+  enable_safety_judge: true,
 }
 
 export default function App() {

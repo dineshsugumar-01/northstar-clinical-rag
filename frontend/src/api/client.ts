@@ -7,6 +7,8 @@ import type {
   DocumentInfo,
   EvalReport,
   HealthInfo,
+  ProviderStatus,
+  QueryRewriteInfo,
   RetrievedChunk,
   SafetyResult,
 } from '../types'
@@ -22,6 +24,31 @@ async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => jsonFetch<HealthInfo>('/api/health'),
+
+  providers: () =>
+    jsonFetch<{
+      providers: ProviderStatus[]
+      routes: { generate: string[]; rewrite: string[]; verify: string[] }
+      circuit_breaker: { failure_threshold: number; cooldown_seconds: number; timeout_seconds: number }
+    }>('/api/providers'),
+
+  probeProviders: () =>
+    jsonFetch<{
+      probes: { provider: string; model: string; status: string; latency_ms: number; reply?: string; error?: string }[]
+      providers: ProviderStatus[]
+    }>('/api/providers/probe', { method: 'POST' }),
+
+  tripProvider: (provider: string) =>
+    jsonFetch<{ status: string; provider: string; providers: ProviderStatus[] }>(
+      `/api/providers/${encodeURIComponent(provider)}/trip`,
+      { method: 'POST' },
+    ),
+
+  resetProviders: (provider?: string) =>
+    jsonFetch<{ status: string; providers: ProviderStatus[] }>(
+      `/api/providers/reset${provider ? `?provider=${encodeURIComponent(provider)}` : ''}`,
+      { method: 'POST' },
+    ),
 
   documents: () =>
     jsonFetch<{ documents: DocumentInfo[]; total_documents: number; total_chunks: number }>(
@@ -111,6 +138,7 @@ export const api = {
         chunks: RetrievedChunk[]
         safety: SafetyResult
         confidence: number
+        query_rewrite?: QueryRewriteInfo
         model_info: Record<string, string>
       }) => void
       onToken: (token: string) => void
@@ -131,6 +159,9 @@ export const api = {
         retrieval_mode: settings.retrieval_mode,
         category_filter: settings.category_filter || null,
         doc_id_filter: settings.doc_id_filter || null,
+        preferred_provider: settings.preferred_provider,
+        enable_query_rewrite: settings.enable_query_rewrite,
+        enable_safety_judge: settings.enable_safety_judge,
       }),
     })
 
